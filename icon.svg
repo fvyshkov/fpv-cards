@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0b1220"/>
+  <rect x="48" y="48" width="416" height="416" rx="96" fill="#1c2740"/>
+  <text x="256" y="220" font-family="-apple-system, Segoe UI, Roboto, sans-serif"
+        font-size="180" font-weight="700" text-anchor="middle" fill="#5b8def">FPV</text>
+  <text x="256" y="380" font-family="SBL Hebrew, David, serif"
+        font-size="140" font-weight="700" text-anchor="middle" fill="#e8edf6" direction="rtl">כטב״מ</text>
+</svg>

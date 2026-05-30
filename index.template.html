@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>FPV иврит — карточки</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root {
+  --bg: #0b1220;
+  --surface: #131b2e;
+  --surface-2: #1c2740;
+  --border: #2a3656;
+  --text: #e8edf6;
+  --muted: #8a96b1;
+  --accent: #5b8def;
+  --ok: #2ec27e;
+  --err: #e5484d;
+  --warn: #f5a524;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #f0f3fa;
+    --border: #d9dee9;
+    --text: #14213d;
+    --muted: #5a6478;
+    --accent: #2962ff;
+    --ok: #117a3b;
+    --err: #c62828;
+    --warn: #b26a00;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh; min-height: 100dvh; }
+body { padding-bottom: env(safe-area-inset-bottom); padding-top: env(safe-area-inset-top); }
+#app { max-width: 720px; margin: 0 auto; padding: 16px 16px 32px; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+header h1 { margin: 0; font-size: 18px; font-weight: 600; flex: 1; }
+header .stats { font-size: 13px; color: var(--muted); }
+button { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 16px; cursor: pointer; min-height: 48px; }
+button:active { transform: scale(0.98); }
+button.primary { background: var(--accent); color: white; border-color: var(--accent); font-weight: 600; }
+button.ghost { background: transparent; }
+button.small { padding: 8px 12px; min-height: 36px; font-size: 14px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  padding: 20px; margin-bottom: 12px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row > * { flex: 1; }
+.row.tight > * { min-width: max-content; flex: 0 0 auto; }
+.muted { color: var(--muted); font-size: 13px; }
+.hidden { display: none !important; }
+
+/* Menu */
+.menu .set-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.set-btn { display: flex; justify-content: space-between; align-items: center; text-align: left;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 16px; min-height: 56px; }
+.set-btn .name { font-weight: 600; }
+.set-btn .meta { font-size: 13px; color: var(--muted); }
+.menu h2 { font-size: 16px; margin: 20px 0 8px; color: var(--muted); font-weight: 500; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.mode-btn { padding: 12px; border-radius: 12px; text-align: center; }
+.mode-btn.active { background: var(--accent); color: white; border-color: var(--accent); font-weight: 600; }
+
+/* Quiz */
+.prompt { font-size: 32px; line-height: 1.3; padding: 24px 12px; text-align: center; min-height: 100px;
+  display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px; }
+.prompt.he { direction: rtl; font-family: "SBL Hebrew", "David", "Times New Roman", serif; font-size: 36px; }
+.prompt .cat { font-size: 12px; color: var(--muted); font-weight: 400; }
+.speak-btn { background: none; border: none; color: var(--muted); padding: 4px 8px;
+  font-size: 22px; min-height: 36px; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt-btn { text-align: left; padding: 14px 16px; min-height: 56px; line-height: 1.4; white-space: normal; }
+.opt-btn.he { direction: rtl; font-size: 20px; font-family: "SBL Hebrew", "David", serif; }
+.opt-btn.correct { background: rgba(46,194,126,0.18); border-color: var(--ok); color: var(--ok); }
+.opt-btn.wrong { background: rgba(229,72,77,0.18); border-color: var(--err); color: var(--err); }
+.opt-btn:disabled { cursor: default; }
+.opt-btn .num { display: inline-block; width: 24px; color: var(--muted); font-weight: 600; }
+
+.reveal { margin-top: 12px; }
+.reveal .answer { font-size: 20px; line-height: 1.4; }
+.reveal .answer.he { direction: rtl; font-size: 24px; font-family: "SBL Hebrew", "David", serif; }
+.reveal .translit { color: var(--muted); margin-top: 6px; font-size: 14px; font-style: italic; }
+.reveal .note { color: var(--text); margin-top: 10px; font-size: 14px; line-height: 1.5; }
+.feedback { font-weight: 600; margin-bottom: 8px; }
+.feedback.ok { color: var(--ok); }
+.feedback.err { color: var(--err); }
+
+.bar { height: 6px; background: var(--surface-2); border-radius: 4px; overflow: hidden; margin: 10px 0 0; }
+.bar > div { height: 100%; background: var(--accent); transition: width .2s; }
+
+.toolbar { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+.toolbar .spacer { flex: 1; }
+
+/* Result */
+.result h2 { margin-top: 4px; }
+.result .big { font-size: 48px; font-weight: 700; color: var(--accent); }
+.result-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.result-stats .stat { background: var(--surface-2); border-radius: 12px; padding: 12px; text-align: center; }
+.result-stats .stat .v { font-size: 24px; font-weight: 600; }
+.result-stats .stat .l { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="title">FPV иврит — карточки</h1>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div id="screen-menu" class="menu"></div>
+  <div id="screen-quiz" class="quiz hidden"></div>
+  <div id="screen-result" class="result hidden"></div>
+</div>
+
+<script id="data" type="application/json">__DATA_JSON__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const LS_KEY = "fpv-cards-progress-v1";
+const LS_PREFS = "fpv-cards-prefs-v1";
+
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch { return {}; }
+}
+function saveProgress(p) { localStorage.setItem(LS_KEY, JSON.stringify(p)); }
+function loadPrefs() {
+  try { return JSON.parse(localStorage.getItem(LS_PREFS)) || {}; } catch { return {}; }
+}
+function savePrefs(p) { localStorage.setItem(LS_PREFS, JSON.stringify(p)); }
+
+const prefs = Object.assign({
+  direction: "he2ru",   // "he2ru" | "ru2he"
+  setSize: 10,          // cards per session
+}, loadPrefs());
+
+// ---------- Categories ----------
+const CATEGORIES = [];
+const _catMap = new Map();
+DATA.forEach((c, i) => {
+  c.id = i;
+  if (!_catMap.has(c.category)) {
+    _catMap.set(c.category, { name: c.category, num: c.cat_num, items: [] });
+    CATEGORIES.push(_catMap.get(c.category));
+  }
+  _catMap.get(c.category).items.push(c);
+});
+CATEGORIES.sort((a,b) => a.num - b.num);
+
+// ---------- Menu ----------
+function showMenu() {
+  setScreen("menu");
+  const progress = loadProgress();
+  const seenCount = Object.values(progress).filter(p => (p.seen||0) > 0).length;
+  const wrongIds = Object.entries(progress)
+    .filter(([_, p]) => p.lastWrong)
+    .map(([id]) => +id);
+
+  const root = document.getElementById("screen-menu");
+  root.innerHTML = `
+    <div class="card">
+      <h2 style="margin-top:0">Режим</h2>
+      <div class="modes">
+        <button class="mode-btn ${prefs.direction==='he2ru'?'active':''}" id="mode-he2ru">עברית → Русский</button>
+        <button class="mode-btn ${prefs.direction==='ru2he'?'active':''}" id="mode-ru2he">Русский → עברית</button>
+      </div>
+      <div class="muted" style="margin-top:10px">
+        Размер тренировки: <select id="set-size" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 8px">
+          <option value="5">5 карт</option><option value="10">10 карт</option>
+          <option value="20">20 карт</option><option value="40">40 карт</option>
+          <option value="0">весь набор</option>
+        </select>
+      </div>
+    </div>
+    <h2>Наборы</h2>
+    <div class="set-list" id="set-list"></div>
+    <h2>По прогрессу</h2>
+    <div class="set-list">
+      ${wrongIds.length ? `<button class="set-btn" data-ids='${JSON.stringify(wrongIds)}' data-name="Работа над ошибками">
+        <div><div class="name">Работа над ошибками</div><div class="meta">${wrongIds.length} карт, где был неверный ответ</div></div>
+        <div>›</div>
+      </button>` : '<div class="muted" style="padding:0 4px">Когда ошибётесь — здесь появится подборка.</div>'}
+      <button class="set-btn" id="set-all">
+        <div><div class="name">Все термины</div><div class="meta">${DATA.length} карт всего · пройдено ${seenCount}</div></div>
+        <div>›</div>
+      </button>
+      ${seenCount > 0 ? `<button class="set-btn ghost" id="set-reset">
+        <div><div class="name" style="color:var(--err)">Сбросить прогресс</div><div class="meta">очистить локальную статистику</div></div>
+        <div>×</div>
+      </button>` : ''}
+    </div>
+  `;
+  document.getElementById("set-size").value = String(prefs.setSize);
+  document.getElementById("set-size").onchange = (e) => {
+    prefs.setSize = parseInt(e.target.value, 10);
+    savePrefs(prefs); showMenu();
+  };
+  document.getElementById("mode-he2ru").onclick = () => { prefs.direction="he2ru"; savePrefs(prefs); showMenu(); };
+  document.getElementById("mode-ru2he").onclick = () => { prefs.direction="ru2he"; savePrefs(prefs); showMenu(); };
+
+  // Per-category sets
+  const sl = document.getElementById("set-list");
+  CATEGORIES.forEach(cat => {
+    const ids = cat.items.map(c => c.id);
+    const catProg = ids.filter(id => (progress[id]?.seen||0) > 0).length;
+    const correctRate = (() => {
+      const stats = ids.map(id => progress[id]).filter(Boolean);
+      if (stats.length === 0) return null;
+      const c = stats.reduce((a,p) => a + (p.correct||0), 0);
+      const s = stats.reduce((a,p) => a + (p.seen||0), 0);
+      return s > 0 ? Math.round(100 * c / s) : null;
+    })();
+    const btn = document.createElement("button");
+    btn.className = "set-btn";
+    btn.innerHTML = `
+      <div>
+        <div class="name">${cat.num}. ${cat.name}</div>
+        <div class="meta">${cat.items.length} карт · пройдено ${catProg}${correctRate!=null?` · точность ${correctRate}%`:''}</div>
+      </div>
+      <div>›</div>`;
+    btn.onclick = () => startQuiz({ name: cat.name, ids });
+    sl.appendChild(btn);
+  });
+  document.getElementById("set-all").onclick = () => startQuiz({ name: "Все термины", ids: DATA.map(c => c.id) });
+  if (wrongIds.length) {
+    document.querySelector("[data-name='Работа над ошибками']").onclick = (e) => {
+      const ids = JSON.parse(e.currentTarget.dataset.ids);
+      startQuiz({ name: "Работа над ошибками", ids });
+    };
+  }
+  const reset = document.getElementById("set-reset");
+  if (reset) reset.onclick = () => {
+    if (confirm("Сбросить весь локальный прогресс?")) { localStorage.removeItem(LS_KEY); showMenu(); }
+  };
+  updateGlobalStats();
+}
+
+function updateGlobalStats() {
+  const p = loadProgress();
+  const seen = Object.keys(p).length;
+  const stats = document.getElementById("stats");
+  stats.textContent = seen ? `пройдено: ${seen}/${DATA.length}` : "";
+}
+
+// ---------- Quiz ----------
+let quizState = null;
+
+function pickByWeight(items, n) {
+  // Higher weight => more likely. We pick without replacement.
+  const arr = items.slice();
+  const out = [];
+  for (let k = 0; k < n && arr.length; k++) {
+    const total = arr.reduce((a, x) => a + x.w, 0);
+    let r = Math.random() * total;
+    let idx = 0;
+    for (; idx < arr.length; idx++) { r -= arr[idx].w; if (r <= 0) break; }
+    idx = Math.min(idx, arr.length - 1);
+    out.push(arr[idx].card);
+    arr.splice(idx, 1);
+  }
+  return out;
+}
+
+function chooseCards(ids) {
+  const progress = loadProgress();
+  const candidates = ids.map(id => {
+    const c = DATA[id];
+    const p = progress[id] || {};
+    const seen = p.seen || 0;
+    const wrong = p.wrong || 0;
+    // Weight: new cards heavier, wrong-recently heavier, mastered ones lighter.
+    let w = 1;
+    if (seen === 0) w = 3;
+    else if (p.lastWrong) w = 2.5;
+    else if (seen > 0 && (p.correct || 0) / seen > 0.8) w = 0.5;
+    return { card: c, w };
+  });
+  const n = prefs.setSize === 0 ? candidates.length : Math.min(prefs.setSize, candidates.length);
+  return pickByWeight(candidates, n);
+}
+
+function startQuiz(setSpec) {
+  const cards = chooseCards(setSpec.ids);
+  quizState = { setName: setSpec.name, cards, idx: 0, correct: 0, wrong: 0, mistakes: [] };
+  renderQuiz();
+}
+
+function speak(text, lang) {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    u.rate = 0.85;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function renderQuiz() {
+  setScreen("quiz");
+  const root = document.getElementById("screen-quiz");
+  const s = quizState;
+  if (!s) return;
+  if (s.idx >= s.cards.length) { showResult(); return; }
+  const card = s.cards[s.idx];
+  const dir = prefs.direction;
+  const promptText = dir === "he2ru" ? card.he : card.ru;
+  const answerText = dir === "he2ru" ? card.ru : card.he;
+  const promptIsHe = dir === "he2ru";
+
+  // Distractors — same category if possible, else any
+  const pool = DATA.filter(c => c.id !== card.id && c.category === card.category);
+  const fallback = DATA.filter(c => c.id !== card.id);
+  const picks = (pool.length >= 3 ? pool : fallback).slice();
+  // Fisher–Yates partial shuffle
+  for (let i = picks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [picks[i], picks[j]] = [picks[j], picks[i]];
+  }
+  const distractors = picks.slice(0, 3);
+  const opts = distractors.concat([card]);
+  for (let i = opts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+
+  const progress = ((s.idx) / s.cards.length) * 100;
+  root.innerHTML = `
+    <div class="bar"><div style="width:${progress}%"></div></div>
+    <div class="muted" style="margin-top:6px;display:flex;justify-content:space-between">
+      <span>${s.setName}</span>
+      <span>${s.idx + 1} / ${s.cards.length} · ✓${s.correct} ✗${s.wrong}</span>
+    </div>
+    <div class="card">
+      <div class="prompt ${promptIsHe?'he':''}">
+        <span>${escapeHtml(promptText)}</span>
+        ${promptIsHe ? `<button class="speak-btn" id="speak" title="Произнести">🔊</button>` : ''}
+        <div class="cat">${escapeHtml(card.category)}</div>
+      </div>
+    </div>
+    <div class="options" id="opts"></div>
+    <div class="reveal hidden" id="reveal"></div>
+    <div class="toolbar">
+      <button class="ghost small" id="quit">← В меню</button>
+      <div class="spacer"></div>
+      <button class="primary hidden" id="next">Дальше →</button>
+    </div>
+  `;
+  const optsRoot = document.getElementById("opts");
+  opts.forEach((o, i) => {
+    const isHeOpt = !promptIsHe;
+    const text = isHeOpt ? o.he : o.ru;
+    const btn = document.createElement("button");
+    btn.className = "opt-btn" + (isHeOpt ? " he" : "");
+    btn.innerHTML = `<span class="num">${i+1}.</span> ${escapeHtml(text)}`;
+    btn.onclick = () => onAnswer(o.id === card.id, card, btn, opts, isHeOpt);
+    optsRoot.appendChild(btn);
+  });
+  document.getElementById("quit").onclick = () => { quizState = null; showMenu(); };
+  const speakBtn = document.getElementById("speak");
+  if (speakBtn) {
+    speakBtn.onclick = (e) => { e.stopPropagation(); speak(stripHe(card.he), "he-IL"); };
+    // Auto-speak on Hebrew prompt — optional, prefs controlled. Skip by default to avoid mobile autoplay blocks.
+  }
+}
+
+function onAnswer(isCorrect, card, btn, opts, optsAreHe) {
+  // Disable buttons, highlight correct/wrong
+  const allBtns = document.querySelectorAll(".opt-btn");
+  allBtns.forEach(b => b.disabled = true);
+  if (isCorrect) {
+    btn.classList.add("correct");
+  } else {
+    btn.classList.add("wrong");
+    // Find the correct one and highlight green
+    allBtns.forEach((b, i) => {
+      const o = opts[i];
+      if (o.id === card.id) b.classList.add("correct");
+    });
+  }
+  // Reveal extra info
+  const reveal = document.getElementById("reveal");
+  const dir = prefs.direction;
+  reveal.classList.remove("hidden");
+  reveal.innerHTML = `
+    <div class="card">
+      <div class="feedback ${isCorrect?'ok':'err'}">${isCorrect ? '✓ Верно' : '✗ Неверно'}</div>
+      <div class="answer ${dir==='he2ru'?'':'he'}">${escapeHtml(dir==='he2ru'? card.ru : card.he)}</div>
+      ${card.translit ? `<div class="translit">${escapeHtml(card.translit)}</div>` : ''}
+      ${card.note ? `<div class="note">${escapeHtml(card.note)}</div>` : ''}
+      ${dir==='ru2he' && card.translit ? `<button class="ghost small" style="margin-top:8px" onclick="speak(${JSON.stringify(stripHe(card.he))},'he-IL')">🔊 произнести</button>` : ''}
+    </div>
+  `;
+  document.getElementById("next").classList.remove("hidden");
+  document.getElementById("next").onclick = nextCard;
+  // Save progress
+  const progress = loadProgress();
+  const pid = card.id;
+  const p = progress[pid] || { seen: 0, correct: 0, wrong: 0 };
+  p.seen++;
+  if (isCorrect) { p.correct++; p.lastWrong = false; }
+  else { p.wrong++; p.lastWrong = true; quizState.mistakes.push(card); }
+  p.ts = Date.now();
+  progress[pid] = p;
+  saveProgress(progress);
+  if (isCorrect) quizState.correct++; else quizState.wrong++;
+  // Auto-speak Hebrew answer when prompt was Russian (helps recognition)
+  if (dir === "ru2he") speak(stripHe(card.he), "he-IL");
+}
+
+function nextCard() {
+  quizState.idx++;
+  renderQuiz();
+}
+
+function showResult() {
+  setScreen("result");
+  const s = quizState;
+  const pct = s.cards.length ? Math.round(100 * s.correct / s.cards.length) : 0;
+  const root = document.getElementById("screen-result");
+  root.innerHTML = `
+    <div class="card result">
+      <h2 style="margin-top:0">${escapeHtml(s.setName)}</h2>
+      <div class="big">${pct}%</div>
+      <div class="muted">${s.correct} из ${s.cards.length} верно</div>
+      <div class="result-stats">
+        <div class="stat"><div class="v" style="color:var(--ok)">${s.correct}</div><div class="l">правильно</div></div>
+        <div class="stat"><div class="v" style="color:var(--err)">${s.wrong}</div><div class="l">неверно</div></div>
+      </div>
+      ${s.mistakes.length ? `<button class="primary" style="margin-top:14px;width:100%" id="retry-wrong">↻ Повторить ошибки (${s.mistakes.length})</button>` : ''}
+      <button class="ghost" style="margin-top:8px;width:100%" id="back-menu">В меню</button>
+    </div>
+    ${s.mistakes.length ? `<div class="card">
+      <h3 style="margin-top:0">Ошибки</h3>
+      ${s.mistakes.map(c => `
+        <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+          <div style="direction:rtl;font-size:18px">${escapeHtml(c.he)}</div>
+          <div>${escapeHtml(c.ru)}</div>
+          <div class="muted" style="font-size:12px">${escapeHtml(c.translit || '')}</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+  `;
+  document.getElementById("back-menu").onclick = () => { quizState = null; showMenu(); };
+  const retry = document.getElementById("retry-wrong");
+  if (retry) retry.onclick = () => {
+    startQuiz({ name: "Повтор ошибок", ids: s.mistakes.map(c => c.id) });
+  };
+  updateGlobalStats();
+}
+
+// ---------- Utils ----------
+function setScreen(name) {
+  ["menu", "quiz", "result"].forEach(n => {
+    document.getElementById("screen-" + n).classList.toggle("hidden", n !== name);
+  });
+}
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function stripHe(s) {
+  // Keep only the Hebrew portion before "/" or "(" — feed clean text to TTS.
+  return String(s).split(/[\/(]/)[0].trim();
+}
+
+// Expose speak globally for inline handler
+window.speak = speak;
+
+// ---------- Boot ----------
+showMenu();
+
+// Register service worker for offline use
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
