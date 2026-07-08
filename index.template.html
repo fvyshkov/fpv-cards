@@ -124,7 +124,7 @@ button.small { padding: 8px 12px; min-height: 36px; font-size: 14px; }
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("data").textContent);
-const LS_KEY = "fpv-cards-progress-v1";
+const LS_KEY = "fpv-cards-progress-v2";
 const LS_PREFS = "fpv-cards-prefs-v1";
 
 function loadProgress() {
@@ -161,7 +161,8 @@ function showMenu() {
   const seenCount = Object.values(progress).filter(p => (p.seen||0) > 0).length;
   const wrongIds = Object.entries(progress)
     .filter(([_, p]) => p.lastWrong)
-    .map(([id]) => +id);
+    .map(([id]) => +id)
+    .filter(id => DATA[id]);   // ignore stale ids from an older build
 
   const root = document.getElementById("screen-menu");
   root.innerHTML = `
@@ -270,7 +271,7 @@ function pickByWeight(items, n) {
 
 function chooseCards(ids) {
   const progress = loadProgress();
-  const candidates = ids.map(id => {
+  const candidates = ids.filter(id => DATA[id]).map(id => {
     const c = DATA[id];
     const p = progress[id] || {};
     const seen = p.seen || 0;
@@ -310,6 +311,7 @@ function renderQuiz() {
   if (!s) return;
   if (s.idx >= s.cards.length) { showResult(); return; }
   const card = s.cards[s.idx];
+  if (!card) { s.idx++; return renderQuiz(); }   // skip any stale/undefined card defensively
   const dir = prefs.direction;
   const promptText = dir === "he2ru" ? card.he : card.ru;
   const answerText = dir === "he2ru" ? card.ru : card.he;
@@ -476,9 +478,18 @@ window.speak = speak;
 // ---------- Boot ----------
 showMenu();
 
-// Register service worker for offline use
+// Register service worker for offline use.
+// Auto-reload once when a NEW worker takes control, so content updates land
+// on the next visit instead of being pinned to a stale cache.
 if ("serviceWorker" in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register("sw.js").catch(() => {});
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return;
+    refreshing = true;
+    if (hadController) location.reload();   // only on update, not first install
+  });
 }
 </script>
 </body>
